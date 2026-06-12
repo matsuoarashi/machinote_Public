@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>依頼の確認｜まちのて</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --ink:        #2C2A26;
+    --ink-light:  #6B6760;
+    --warm-bg:    #F7F3EE;
+    --cream:      #EDE8E0;
+    --sage:       #7A9E87;
+    --sage-light: #EBF3EE;
+    --sage-dark:  #5C8470;
+    --terracotta: #C47A5A;
+    --terra-light:#F7EDE7;
+    --sand:       #D4C4A8;
+    --white:      #FDFCFA;
+    --border:     #E2DDD6;
+    --blue:       #5B8BBF;
+    --blue-light: #E8EFF7;
+    --yellow:     #D4A017;
+    --yellow-light:#FBF4E0;
+  }
+
+  body {
+    background: var(--warm-bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* ヘッダー */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 28px; height: 28px;
+    background: var(--sage);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: 0.05em;
+  }
+  .header-sub { font-size: 11px; color: var(--ink-light); margin-top: 1px; }
+
+  /* タブ */
+  .tab-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 20px;
+    gap: 0;
+    position: sticky;
+    top: 58px;
+    z-index: 99;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-light);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--sage);
+    border-bottom-color: var(--sage);
+  }
+
+  .main { padding: 16px 20px; }
+
+  /* セクションタイトル */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-light);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  /* 依頼カード */
+  .request-card {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 10px;
+    transition: box-shadow 0.2s;
+  }
+  .request-card:active { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+  .card-header {
+    padding: 12px 16px 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-header-left { flex: 1; }
+  .card-date {
+    font-size: 10px;
+    color: var(--ink-light);
+    margin-bottom: 3px;
+    letter-spacing: 0.05em;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  /* ステータスバッジ */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .badge-accepting { background: var(--yellow-light); color: var(--yellow); }
+  .badge-accepting .status-dot { background: var(--yellow); }
+  .badge-adjusting { background: var(--blue-light); color: var(--blue); }
+  .badge-adjusting .status-dot { background: var(--blue); animation: pulse 1.5s infinite; }
+  .badge-confirmed { background: var(--sage-light); color: var(--sage-dark); }
+  .badge-confirmed .status-dot { background: var(--sage); }
+  .badge-done { background: var(--cream); color: var(--ink-light); }
+  .badge-done .status-dot { background: var(--sand); }
+  .badge-cancelled { background: #F5F0F0; color: #B07070; }
+  .badge-cancelled .status-dot { background: #C49090; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .card-body {
+    padding: 0 16px 12px;
+    border-top: 1px solid var(--warm-bg);
+  }
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+  }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--warm-bg);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: var(--ink-light);
+  }
+
+  /* 確定カードの詳細 */
+  .confirmed-detail {
+    background: var(--sage-light);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .confirmed-detail-row {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .confirmed-detail-key { color: var(--sage-dark); font-weight: 700; min-width: 48px; }
+  .confirmed-detail-val { color: var(--ink); }
+
+  /* キャンセル理由 */
+  .cancel-reason {
+    background: #F5F0F0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #B07070;
+    line-height: 1.6;
+  }
+
+  /* フィードバックボタン */
+  .feedback-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--terra-light);
+    border: 1.5px solid var(--terracotta);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .feedback-btn:hover { background: #F0E4DC; }
+  .feedback-btn-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .feedback-btn-text {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--terracotta);
+  }
+  .feedback-btn-sub {
+    font-size: 10px;
+    color: var(--terracotta);
+    opacity: 0.7;
+    margin-top: 1px;
+  }
+
+  /* フィードバック済みバッジ */
+  .feedback-done {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: var(--cream);
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--ink-light);
+  }
+  .stars-display { color: #E8B84B; letter-spacing: 1px; font-size: 12px; }
+
+  /* 空状態 */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+  .empty-state.visible { display: block; }
+  .empty-icon {
+    width: 60px; height: 60px;
+    background: var(--cream);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .empty-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .empty-desc { font-size: 12px; color: var(--ink-light); line-height: 1.7; }
+
+  /* タブコンテンツ */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* 新規依頼ボタン */
+  .new-request-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    background: var(--sage);
+    color: white;
+    border: none;
+    border-radius: 28px;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Noto Serif JP', serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 16px rgba(122,158,135,0.4);
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .new-request-btn:hover { background: var(--sage-dark); transform: translateY(-1px); }
+
+  /* モーダル */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44,42,38,0.5);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 17px; font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .modal-sub { font-size: 12px; color: var(--ink-light); margin-bottom: 20px; line-height: 1.6; }
+
+  /* 星評価 */
+  .star-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .star {
+    font-size: 32px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    color: #E0DAD0;
+  }
+  .star.active { color: #E8B84B; }
+  .star:hover { transform: scale(1.2); }
+
+  /* また頼みたい */
+  .again-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .again-option {
+    background: var(--warm-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .again-option:hover { border-color: var(--sage); background: var(--sage-light); }
+  .again-option.selected { border-color: var(--sage); background: var(--sage-light); color: var(--sage-dark); font-weight: 700; }
+
+  .modal-field-label {
+    font-size: 12px; font-weight: 700; color: var(--ink);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .optional-tag {
+    font-size: 10px; font-weight: 400; color: var(--ink-light);
+    background: var(--cream); padding: 1px 6px; border-radius: 4px;
+  }
+
+  .modal-textarea {
+    width: 100%;
+    background: var(--warm-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    line-height: 1.7;
+    resize: none;
+    margin-bottom: 16px;
+  }
+  .modal-textarea:focus { outline: none; border-color: var(--sage); }
+  .modal-textarea::placeholder { color: #BDB8B0; font-size: 12px; }
+
+  .modal-submit {
+    width: 100%;
+    height: 48px;
+    background: var(--terracotta);
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    font-family: 'Noto Serif JP', serif;
+    letter-spacing: 0.05em;
+    transition: background 0.2s;
+  }
+  .modal-submit:hover { background: #B06A4A; }
+  .modal-cancel {
+    width: 100%;
+    height: 44px;
+    background: none;
+    border: none;
+    font-size: 13px;
+    color: var(--ink-light);
+    cursor: pointer;
+    margin-top: 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C7 2 4 4.5 4 7.5c0 2 1 3.5 2.5 4.5L6 15l3-1.5c.3.1.6.1 1 .1 3 0 6-2 6-5.1C16 5 13.3 2 10 2z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">まちのて</div>
+      <div class="header-sub">依頼の確認</div>
+    </div>
+  </div>
+</div>
+
+<!-- タブ -->
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('active')">進行中 <span style="color:var(--terracotta);font-size:10px;">3</span></div>
+  <div class="tab" onclick="switchTab('done')">完了済み</div>
+  <div class="tab" onclick="switchTab('cancelled')">キャンセル</div>
+</div>
+
+<div class="main">
+
+  <!-- 進行中タブ -->
+  <div class="tab-content active" id="tab-active">
+
+    <div class="section-title">確定済み</div>
+
+    <!-- 確定カード -->
+    <div class="request-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-date">2024年6月15日 依頼</div>
+          <div class="card-title">店舗前の清掃・美化</div>
+        </div>
+        <div class="status-badge badge-confirmed">
+          <div class="status-dot"></div>確定
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div class="meta-chip">🧹 清掃・美化</div>
+          <div class="meta-chip">📅 日時が決まっている</div>
+        </div>
+        <div class="confirmed-detail">
+          <div class="confirmed-detail-row">
+            <div class="confirmed-detail-key">日時</div>
+            <div class="confirmed-detail-val">6月20日（木）午前10時〜</div>
+          </div>
+          <div class="confirmed-detail-row">
+            <div class="confirmed-detail-key">担当</div>
+            <div class="confirmed-detail-val">清澄白河ひかり工房（2名）</div>
+          </div>
+          <div class="confirmed-detail-row">
+            <div class="confirmed-detail-key">時間</div>
+            <div class="confirmed-detail-val">約1時間</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">調整中</div>
+
+    <!-- 調整中カード -->
+    <div class="request-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-date">2024年6月14日 依頼</div>
+          <div class="card-title">イベント前日の会場設営補助</div>
+        </div>
+        <div class="status-badge badge-adjusting">
+          <div class="status-dot"></div>調整中
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div class="meta-chip">🎪 イベント補助</div>
+          <div class="meta-chip">📅 日時は相談したい</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">受付中</div>
+
+    <!-- 受付中カード -->
+    <div class="request-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-date">2024年6月13日 依頼</div>
+          <div class="card-title">チラシのポスティング</div>
+        </div>
+        <div class="status-badge badge-accepting">
+          <div class="status-dot"></div>受付中
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div class="meta-chip">📮 配布・周知</div>
+          <div class="meta-chip">🌱 まずは試してみたい</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 完了済みタブ -->
+  <div class="tab-content" id="tab-done">
+
+    <!-- フィードバック未済 -->
+    <div class="section-title">フィードバック未済</div>
+
+    <div class="request-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-date">2024年6月8日 完了</div>
+          <div class="card-title">倉庫の荷物整理・仕分け</div>
+        </div>
+        <div class="status-badge badge-done">
+          <div class="status-dot"></div>完了
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div class="meta-chip">📦 荷物・搬入</div>
+          <div class="meta-chip">⏱ 1時間30分</div>
+        </div>
+        <div class="feedback-btn" onclick="openFeedback()">
+          <div class="feedback-btn-left">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2L11 7h5l-4 3 1.5 5L9 12l-4.5 3L6 10 2 7h5z" fill="#C47A5A" opacity="0.8"/>
+            </svg>
+            <div>
+              <div class="feedback-btn-text">フィードバックを送る</div>
+              <div class="feedback-btn-sub">30秒で完了します</div>
+            </div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M5 3l4 4-4 4" stroke="#C47A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">フィードバック済み</div>
+
+    <div class="request-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-date">2024年5月30日 完了</div>
+          <div class="card-title">店舗前の清掃・美化</div>
+        </div>
+        <div class="status-badge badge-done">
+          <div class="status-dot"></div>完了
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div class="meta-chip">🧹 清掃・美化</div>
+          <div class="meta-chip">⏱ 45分</div>
+        </div>
+        <div class="feedback-done">
+          <div class="stars-display">★★★★★</div>
+          <div style="font-size:11px;color:var(--ink-light);">「またお願いしたい」</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="request-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-date">2024年5月15日 完了</div>
+          <div class="card-title">季節の飾り付け補助</div>
+        </div>
+        <div class="status-badge badge-done">
+          <div class="status-dot"></div>完了
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div class="meta-chip">🌱 その他</div>
+          <div class="meta-chip">⏱ 1時間</div>
+        </div>
+        <div class="feedback-done">
+          <div class="stars-display">★★★★☆</div>
+          <div style="font-size:11px;color:var(--ink-light);">「どちらでも」</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- キャンセルタブ -->
+  <div class="tab-content" id="tab-cancelled">
+
+    <div class="request-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-date">2024年6月10日 依頼</div>
+          <div class="card-title">重い什器の移動</div>
+        </div>
+        <div class="status-badge badge-cancelled">
+          <div class="status-dot"></div>対応不可
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <div class="meta-chip">📦 荷物・搬入</div>
+        </div>
+        <div class="cancel-reason">
+          ご希望の日程では対応が難しい状況でした。別の日程でよろしければ、再度ご依頼ください。
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 新規依頼ボタン -->
+<button class="new-request-btn">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M8 3v10M3 8h10" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  新しく依頼する
+</button>
+
+<!-- フィードバックモーダル -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">フィードバック</div>
+    <div class="modal-sub">倉庫の荷物整理・仕分け（6月8日完了）<br>30秒で教えてください</div>
+
+    <!-- 星評価 -->
+    <div class="modal-field-label">全体的な満足度</div>
+    <div class="star-row" id="starRow">
+      <span class="star" onclick="rateStar(1)">★</span>
+      <span class="star" onclick="rateStar(2)">★</span>
+      <span class="star" onclick="rateStar(3)">★</span>
+      <span class="star" onclick="rateStar(4)">★</span>
+      <span class="star" onclick="rateStar(5)">★</span>
+    </div>
+
+    <!-- また頼みたい -->
+    <div class="modal-field-label" style="margin-bottom:8px;">また同じチームに依頼したいですか？</div>
+    <div class="again-options">
+      <div class="again-option" onclick="selectAgain(this)">ぜひまた頼みたい 👍</div>
+      <div class="again-option" onclick="selectAgain(this)">どちらでもいい</div>
+      <div class="again-option" onclick="selectAgain(this)">今回限りでいい</div>
+    </div>
+
+    <!-- コメント -->
+    <div class="modal-field-label">
+      一言コメント
+      <span class="optional-tag">任意</span>
+    </div>
+    <textarea class="modal-textarea" rows="3" placeholder="例）丁寧に作業してくれました
+　　次回は別の場所もお願いしたい
+　　想像以上にきれいになって助かりました"></textarea>
+
+    <button class="modal-submit" onclick="submitFeedback()">送信する</button>
+    <button class="modal-cancel" onclick="closeModal()">キャンセル</button>
+  </div>
+</div>
+
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', ['active','done','cancelled'][i] === name);
+    });
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  let selectedStar = 0;
+  let selectedAgain = '';
+
+  function rateStar(n) {
+    selectedStar = n;
+    document.querySelectorAll('.star').forEach((s, i) => {
+      s.classList.toggle('active', i < n);
+    });
+  }
+
+  function selectAgain(el) {
+    document.querySelectorAll('.again-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedAgain = el.textContent.trim();
+  }
+
+  function openFeedback() {
+    document.getElementById('feedbackModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('feedbackModal').classList.remove('open');
+  }
+
+  function submitFeedback() {
+    if (!selectedStar) { alert('満足度を選んでください'); return; }
+    if (!selectedAgain) { alert('「また頼みたいか」を選んでください'); return; }
+    closeModal();
+    alert('フィードバックを送りました。ありがとうございました🌿');
+  }
+</script>
+</body>
+</html>

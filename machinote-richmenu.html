@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>まちのて - LINE リッチメニュー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink:       #2C2A26;
+    --warm-bg:   #F7F3EE;
+    --cream:     #EDE8E0;
+    --sage:      #7A9E87;
+    --sage-light:#A8C4B0;
+    --terracotta:#C47A5A;
+    --sand:      #D4C4A8;
+    --white:     #FDFCFA;
+  }
+
+  body {
+    background: #E8E4DC;
+    font-family: 'Noto Sans JP', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    gap: 40px;
+  }
+
+  .header { text-align: center; }
+  .header .label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .header .sub {
+    font-size: 12px;
+    color: #888;
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .phone {
+    width: 375px;
+    background: #1A1A1A;
+    border-radius: 44px;
+    padding: 14px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+  }
+  .phone-inner {
+    background: var(--warm-bg);
+    border-radius: 32px;
+    overflow: hidden;
+  }
+
+  .status-bar {
+    background: #F0EBE3;
+    padding: 12px 20px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .status-bar .time { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .status-bar .icons { font-size: 12px; color: var(--ink); letter-spacing: 2px; }
+
+  .chat-header {
+    background: var(--white);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--cream);
+  }
+  .chat-avatar {
+    width: 36px; height: 36px;
+    background: var(--sage);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .chat-name {
+    font-size: 14px; font-weight: 700; color: var(--ink);
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  .chat-area {
+    background: #E8E2D8;
+    padding: 16px 12px;
+    min-height: 120px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .message-row { display: flex; align-items: flex-end; gap: 8px; }
+  .msg-avatar {
+    width: 28px; height: 28px;
+    background: var(--sage);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .bubble {
+    background: var(--white);
+    border-radius: 14px 14px 14px 4px;
+    padding: 10px 14px;
+    max-width: 240px;
+    font-size: 13px; line-height: 1.6; color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .bubble strong { font-weight: 700; color: var(--sage); font-family: 'Noto Serif JP', serif; }
+  .bubble-time { font-size: 10px; color: #aaa; align-self: flex-end; padding-bottom: 4px; }
+
+  .rich-menu { background: var(--white); border-top: 1px solid var(--cream); }
+  .rich-menu-tab { background: var(--cream); display: flex; justify-content: center; padding: 6px 0; }
+  .tab-pill { width: 36px; height: 4px; background: var(--sand); border-radius: 2px; }
+
+  .rich-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--cream);
+  }
+
+  .menu-item {
+    background: var(--white);
+    padding: 14px 8px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 7px; cursor: pointer;
+    transition: background 0.15s;
+    min-height: 88px;
+    position: relative;
+  }
+  .menu-item:hover { background: var(--warm-bg); }
+
+  .menu-icon-wrap {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-sage       { background: #EBF3EE; }
+  .icon-terracotta { background: #F7EDE7; }
+  .icon-sand       { background: #F4EFE6; }
+  .icon-blue       { background: #E8EFF7; }
+  .icon-lavender   { background: #EEE8F5; }
+  .icon-warm       { background: #F5F0E8; }
+
+  .menu-label {
+    font-size: 11px; font-weight: 500; color: var(--ink);
+    text-align: center; line-height: 1.4; letter-spacing: 0.02em;
+  }
+
+  .badge {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--terracotta); color: white;
+    font-size: 9px; font-weight: 700;
+    padding: 2px 5px; border-radius: 8px; letter-spacing: 0.05em;
+  }
+
+  /* 説明パネル */
+  .desc-panel {
+    width: 375px; background: var(--white);
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .desc-header {
+    background: var(--sage); padding: 14px 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .desc-header h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px; font-weight: 700; color: white; letter-spacing: 0.05em;
+  }
+  .desc-list { padding: 4px 0; }
+  .desc-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 20px; border-bottom: 1px solid var(--warm-bg);
+  }
+  .desc-item:last-child { border-bottom: none; }
+  .desc-icon-wrap {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .desc-text h3 { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .desc-text p { font-size: 11px; color: #888; line-height: 1.5; }
+
+  .palette { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .swatch { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .swatch-color { width: 36px; height: 36px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .swatch-label { font-size: 9px; color: #888; text-align: center; }
+  .footer-note { font-size: 11px; color: #aaa; text-align: center; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="label">LINE Rich Menu Design</div>
+  <h1>まちのて</h1>
+  <div class="sub">商店街 × 福祉施設 マッチングプラットフォーム</div>
+</div>
+
+<div class="palette">
+  <div class="swatch"><div class="swatch-color" style="background:#7A9E87"></div><div class="swatch-label">セージ<br>#7A9E87</div></div>
+  <div class="swatch"><div class="swatch-color" style="background:#C47A5A"></div><div class="swatch-label">テラコッタ<br>#C47A5A</div></div>
+  <div class="swatch"><div class="swatch-color" style="background:#D4C4A8"></div><div class="swatch-label">サンド<br>#D4C4A8</div></div>
+  <div class="swatch"><div class="swatch-color" style="background:#F7F3EE"></div><div class="swatch-label">ウォームBG<br>#F7F3EE</div></div>
+  <div class="swatch"><div class="swatch-color" style="background:#2C2A26"></div><div class="swatch-label">インク<br>#2C2A26</div></div>
+</div>
+
+<div class="phone">
+  <div class="phone-inner">
+
+    <div class="status-bar">
+      <div class="time">9:41</div>
+      <div class="icons">▲ ◉ ▮▮▮</div>
+    </div>
+
+    <div class="chat-header">
+      <div class="chat-avatar">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 2C7 2 4 4 4 7c0 2 1 3.5 2.5 4.5L6 14l3-1.5c0.3 0 0.7 0.1 1 0.1 3 0 6-2 6-5s-3-5.6-6-5.6z" fill="white" opacity="0.9"/>
+          <circle cx="8" cy="7" r="1" fill="#7A9E87"/>
+          <circle cx="10" cy="7" r="1" fill="#7A9E87"/>
+          <circle cx="12" cy="7" r="1" fill="#7A9E87"/>
+        </svg>
+      </div>
+      <div class="chat-name">まちのて</div>
+    </div>
+
+    <div class="chat-area">
+      <div class="message-row">
+        <div class="msg-avatar">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+            <path d="M10 2C7 2 4 4 4 7c0 2 1 3.5 2.5 4.5L6 14l3-1.5c0.3 0 0.7 0.1 1 0.1 3 0 6-2 6-5s-3-5.6-6-5.6z" fill="white" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="bubble">
+          こんにちは！<strong>まちのて</strong>です。<br>
+          商店街のちょっとした作業、気軽にご依頼ください🌱
+        </div>
+        <div class="bubble-time">9:40</div>
+      </div>
+    </div>
+
+    <div class="rich-menu">
+      <div class="rich-menu-tab"><div class="tab-pill"></div></div>
+      <div class="rich-menu-grid">
+
+        <!-- 1: 作業を依頼する -->
+        <div class="menu-item">
+          <div class="menu-icon-wrap icon-sage">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <!-- 握手のイラスト -->
+              <path d="M6 14 C6 14 8 11 10 11 L13 11 L15 9 C15.5 8.5 16.5 8.5 17 9 L19 11" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <path d="M19 11 L21 11 C21.5 11 22 11.5 22 12 L22 13 C22 13.5 21.5 14 21 14 L20 14" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <path d="M6 14 L5 14 C4.5 14 4 14.5 4 15 L4 16 C4 16.5 4.5 17 5 17 L7 17" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <path d="M7 17 C7 17 9 19 11 19 L17 19 C18 19 20 18 20 16 L20 14 L13 14 L11 16" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M13 11 L13 14" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- 小さなハート -->
+              <path d="M14 6 C14 6 13 5 12.5 5.5 C12 6 12 6.8 12.5 7.3 L14 8.5 L15.5 7.3 C16 6.8 16 6 15.5 5.5 C15 5 14 6 14 6Z" fill="#C47A5A" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="menu-label">作業を<br>依頼する</div>
+        </div>
+
+        <!-- 2: 依頼の確認 -->
+        <div class="menu-item">
+          <div class="menu-icon-wrap icon-terracotta">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <!-- クリップボード -->
+              <rect x="7" y="8" width="14" height="16" rx="2" fill="#F7EDE7" stroke="#C47A5A" stroke-width="1.6"/>
+              <rect x="11" y="6" width="6" height="4" rx="1.5" fill="#C47A5A" opacity="0.7"/>
+              <!-- チェックライン -->
+              <path d="M10 14 L12.5 16.5 L18 12" stroke="#C47A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- ライン -->
+              <path d="M10 19 L18 19" stroke="#C47A5A" stroke-width="1.4" stroke-linecap="round" opacity="0.4"/>
+              <!-- NEW badge dot -->
+              <circle cx="21" cy="9" r="3" fill="#C47A5A"/>
+            </svg>
+          </div>
+          <div class="menu-label">依頼の<br>確認</div>
+          <div class="badge">NEW</div>
+        </div>
+
+        <!-- 3: 活動実績 -->
+        <div class="menu-item">
+          <div class="menu-icon-wrap icon-sand">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <!-- 棒グラフ -->
+              <rect x="5" y="16" width="4" height="7" rx="1.5" fill="#D4C4A8"/>
+              <rect x="11" y="12" width="4" height="11" rx="1.5" fill="#C4A882"/>
+              <rect x="17" y="8" width="4" height="15" rx="1.5" fill="#B89868"/>
+              <!-- 上昇矢印 -->
+              <path d="M20 6 L23 3 M23 3 L23 6 M23 3 L20 3" stroke="#7A9E87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- ベースライン -->
+              <path d="M4 24 L24 24" stroke="#2C2A26" stroke-width="1.2" stroke-linecap="round" opacity="0.2"/>
+            </svg>
+          </div>
+          <div class="menu-label">活動<br>実績</div>
+        </div>
+
+        <!-- 4: 参加店舗・施設 -->
+        <div class="menu-item">
+          <div class="menu-icon-wrap icon-blue">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <!-- 地図ピン大 -->
+              <path d="M14 4 C11 4 8.5 6.5 8.5 9.5 C8.5 13.5 14 20 14 20 C14 20 19.5 13.5 19.5 9.5 C19.5 6.5 17 4 14 4Z" fill="#BDD4EC" stroke="#5B8BBF" stroke-width="1.6"/>
+              <circle cx="14" cy="9.5" r="2.5" fill="white" stroke="#5B8BBF" stroke-width="1.2"/>
+              <!-- 小さなピン -->
+              <path d="M20 16 C19 16 18 17 18 18 C18 19.5 20 22 20 22 C20 22 22 19.5 22 18 C22 17 21 16 20 16Z" fill="#C47A5A" opacity="0.7" stroke="#C47A5A" stroke-width="0.8"/>
+              <!-- 街並み -->
+              <rect x="4" y="19" width="4" height="5" rx="0.5" fill="#7A9E87" opacity="0.4"/>
+              <rect x="9" y="21" width="3" height="3" rx="0.5" fill="#7A9E87" opacity="0.3"/>
+            </svg>
+          </div>
+          <div class="menu-label">参加店舗・<br>施設</div>
+        </div>
+
+        <!-- 5: 相談する -->
+        <div class="menu-item">
+          <div class="menu-icon-wrap icon-lavender">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <!-- 吹き出し2つ -->
+              <path d="M5 8 C5 6.9 5.9 6 7 6 L17 6 C18.1 6 19 6.9 19 8 L19 13 C19 14.1 18.1 15 17 15 L10 15 L7 17 L7 15 L7 15 C5.9 15 5 14.1 5 13 Z" fill="#E8E0F4" stroke="#9B87C4" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- 点々 -->
+              <circle cx="10" cy="10.5" r="1.1" fill="#9B87C4"/>
+              <circle cx="13" cy="10.5" r="1.1" fill="#9B87C4"/>
+              <circle cx="16" cy="10.5" r="1.1" fill="#9B87C4" opacity="0.5"/>
+              <!-- 返信吹き出し -->
+              <path d="M12 17 C12 16.4 12.4 16 13 16 L22 16 C22.6 16 23 16.4 23 17 L23 21 C23 21.6 22.6 22 22 22 L16 22 L13.5 23.5 L13.5 22 C12.7 22 12 21.3 12 20.5 Z" fill="#F5F0FB" stroke="#9B87C4" stroke-width="1.3" stroke-linejoin="round" opacity="0.8"/>
+            </svg>
+          </div>
+          <div class="menu-label">相談する</div>
+        </div>
+
+        <!-- 6: はじめての方へ -->
+        <div class="menu-item">
+          <div class="menu-icon-wrap icon-warm">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <!-- 葉っぱ -->
+              <path d="M14 22 C14 22 7 18 7 11 C7 7 10 4 14 4 C18 4 21 7 21 11 C21 18 14 22 14 22Z" fill="#EBF3EE" stroke="#7A9E87" stroke-width="1.6"/>
+              <!-- 葉脈 -->
+              <path d="M14 22 L14 8" stroke="#7A9E87" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+              <path d="M14 12 C14 12 11 10 9.5 11" stroke="#7A9E87" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+              <path d="M14 15 C14 15 17 13 18.5 14" stroke="#7A9E87" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+              <path d="M14 18 C14 18 11.5 16.5 10 17" stroke="#7A9E87" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+              <!-- 小さな芽 -->
+              <circle cx="20" cy="8" r="2.5" fill="#C47A5A" opacity="0.25"/>
+              <path d="M20 10 L20 8 C20 7 21 6 22 6" stroke="#C47A5A" stroke-width="1.3" stroke-linecap="round" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="menu-label">はじめての<br>方へ</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ボタン詳細説明 -->
+<div class="desc-panel">
+  <div class="desc-header">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <rect x="2" y="2" width="12" height="12" rx="2" fill="white" opacity="0.3"/>
+      <path d="M8 5 L8 8 M8 10 L8 11" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <h2>各メニューの役割</h2>
+  </div>
+  <div class="desc-list">
+
+    <div class="desc-item">
+      <div class="desc-icon-wrap icon-sage">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M7 17 C7 17 9 19 11 19 L17 19 C18 19 20 18 20 16 L20 14 L13 14 L11 16" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M6 14 C6 14 8 11 10 11 L13 11 L13 14" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M14 6 C14 6 13 5 12.5 5.5 C12 6 12 6.8 12.5 7.3 L14 8.5 L15.5 7.3 C16 6.8 16 6 15.5 5.5 C15 5 14 6 14 6Z" fill="#C47A5A" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="desc-text">
+        <h3>作業を依頼する</h3>
+        <p>作業内容・希望日時を投げる。「来てくれたら嬉しい」くらいのトーンで気軽に。</p>
+      </div>
+    </div>
+
+    <div class="desc-item">
+      <div class="desc-icon-wrap icon-terracotta">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <rect x="7" y="8" width="14" height="16" rx="2" fill="#F7EDE7" stroke="#C47A5A" stroke-width="1.6"/>
+          <rect x="11" y="6" width="6" height="4" rx="1.5" fill="#C47A5A" opacity="0.7"/>
+          <path d="M10 14 L12.5 16.5 L18 12" stroke="#C47A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="desc-text">
+        <h3>依頼の確認</h3>
+        <p>進行中・完了した依頼の一覧。完了後のフィードバックもここから。</p>
+      </div>
+    </div>
+
+    <div class="desc-item">
+      <div class="desc-icon-wrap icon-sand">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <rect x="5" y="16" width="4" height="7" rx="1.5" fill="#D4C4A8"/>
+          <rect x="11" y="12" width="4" height="11" rx="1.5" fill="#C4A882"/>
+          <rect x="17" y="8" width="4" height="15" rx="1.5" fill="#B89868"/>
+          <path d="M20 6 L23 3 M23 3 L23 6 M23 3 L20 3" stroke="#7A9E87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="desc-text">
+        <h3>活動実績</h3>
+        <p>清掃・配布・イベント補助などジャンル別に閲覧。「こんな依頼もできる」のインスピレーション源。</p>
+      </div>
+    </div>
+
+    <div class="desc-item">
+      <div class="desc-icon-wrap icon-blue">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M14 4 C11 4 8.5 6.5 8.5 9.5 C8.5 13.5 14 20 14 20 C14 20 19.5 13.5 19.5 9.5 C19.5 6.5 17 4 14 4Z" fill="#BDD4EC" stroke="#5B8BBF" stroke-width="1.6"/>
+          <circle cx="14" cy="9.5" r="2.5" fill="white" stroke="#5B8BBF" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="desc-text">
+        <h3>参加店舗・施設</h3>
+        <p>連携している店舗・施設の一覧と地図。地域の輪を可視化する。</p>
+      </div>
+    </div>
+
+    <div class="desc-item">
+      <div class="desc-icon-wrap icon-lavender">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M5 8 C5 6.9 5.9 6 7 6 L17 6 C18.1 6 19 6.9 19 8 L19 13 C19 14.1 18.1 15 17 15 L10 15 L7 17 L7 15 C5.9 15 5 14.1 5 13 Z" fill="#E8E0F4" stroke="#9B87C4" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="10" cy="10.5" r="1.1" fill="#9B87C4"/>
+          <circle cx="13" cy="10.5" r="1.1" fill="#9B87C4"/>
+          <circle cx="16" cy="10.5" r="1.1" fill="#9B87C4" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="desc-text">
+        <h3>相談する</h3>
+        <p>「こんな作業頼んでいいの？」という迷いの入り口。施設職員が返信。</p>
+      </div>
+    </div>
+
+    <div class="desc-item">
+      <div class="desc-icon-wrap icon-warm">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M14 22 C14 22 7 18 7 11 C7 7 10 4 14 4 C18 4 21 7 21 11 C21 18 14 22 14 22Z" fill="#EBF3EE" stroke="#7A9E87" stroke-width="1.6"/>
+          <path d="M14 22 L14 8" stroke="#7A9E87" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+          <path d="M14 12 C14 12 11 10 9.5 11" stroke="#7A9E87" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+          <path d="M14 15 C14 15 17 13 18.5 14" stroke="#7A9E87" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="desc-text">
+        <h3>はじめての方へ</h3>
+        <p>プロジェクトの説明・使い方ガイド。新規店舗・住民への導線。</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer-note">まちのて — LINE Rich Menu Design Mockup</div>
+
+</body>
+</html>

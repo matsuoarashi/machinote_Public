@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>活動実績｜まちのて</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --ink:        #2C2A26;
+    --ink-light:  #6B6760;
+    --warm-bg:    #F7F3EE;
+    --cream:      #EDE8E0;
+    --sage:       #7A9E87;
+    --sage-light: #EBF3EE;
+    --sage-dark:  #5C8470;
+    --terracotta: #C47A5A;
+    --terra-light:#F7EDE7;
+    --sand:       #D4C4A8;
+    --sand-dark:  #B89868;
+    --white:      #FDFCFA;
+    --border:     #E2DDD6;
+    --blue:       #5B8BBF;
+    --blue-light: #E8EFF7;
+    --lavender:   #9B87C4;
+    --lav-light:  #EEE8F5;
+  }
+
+  body {
+    background: var(--warm-bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* ヘッダー */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 28px; height: 28px; background: var(--sage); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: 0.05em;
+  }
+  .header-sub { font-size: 11px; color: var(--ink-light); margin-top: 1px; }
+
+  /* ヒーロー数字エリア */
+  .hero {
+    background: var(--sage);
+    padding: 24px 20px 20px;
+  }
+  .hero-label {
+    font-size: 10px; letter-spacing: 0.2em; color: rgba(255,255,255,0.7);
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.08);
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .hero-stat-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 26px; font-weight: 700; color: white; line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hero-stat-num span { font-size: 13px; font-weight: 400; margin-left: 1px; }
+  .hero-stat-label { font-size: 10px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+
+  .hero-since {
+    font-size: 11px; color: rgba(255,255,255,0.6);
+    text-align: right; margin-top: 10px;
+  }
+
+  /* ジャンルフィルター */
+  .filter-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    position: sticky; top: 58px; z-index: 99;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-inner {
+    display: inline-flex; gap: 8px; padding: 0 20px;
+  }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--warm-bg); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 6px 12px;
+    font-size: 12px; font-weight: 700; color: var(--ink-light);
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .filter-chip:hover { border-color: var(--sage); color: var(--sage-dark); }
+  .filter-chip.active {
+    background: var(--sage); border-color: var(--sage); color: white;
+  }
+  .filter-chip-icon { font-size: 14px; }
+
+  .main { padding: 16px 20px; }
+
+  /* セクションタイトル */
+  .section-title {
+    font-size: 11px; font-weight: 700; color: var(--ink-light);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 12px; margin-top: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .section-count {
+    font-size: 11px; font-weight: 400; color: var(--ink-light);
+    background: var(--cream); padding: 2px 8px; border-radius: 10px;
+    letter-spacing: 0;
+  }
+
+  /* ジャンルサマリーカード */
+  .genre-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .genre-card {
+    background: var(--white);
+    border-radius: 14px; border: 1px solid var(--border);
+    padding: 14px 12px;
+    cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .genre-card:hover { border-color: var(--sage); transform: translateY(-1px); }
+  .genre-card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .genre-card-name { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .genre-card-count {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px; font-weight: 700; line-height: 1;
+    margin-bottom: 2px;
+  }
+  .genre-card-unit { font-size: 10px; color: var(--ink-light); }
+  .genre-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px; border-radius: 0 0 14px 14px;
+  }
+
+  /* 実績カード */
+  .record-card {
+    background: var(--white); border-radius: 14px;
+    border: 1px solid var(--border); overflow: hidden; margin-bottom: 8px;
+  }
+  .record-card-inner { padding: 14px 16px; }
+  .record-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 10px; margin-bottom: 8px;
+  }
+  .record-genre {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    margin-bottom: 5px;
+  }
+  .record-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .record-date { font-size: 10px; color: var(--ink-light); white-space: nowrap; padding-top: 2px; }
+  .record-meta {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
+  }
+  .meta-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--warm-bg); border-radius: 6px;
+    padding: 3px 8px; font-size: 11px; color: var(--ink-light);
+  }
+
+  /* 店舗の声 */
+  .voice-box {
+    background: var(--warm-bg); border-radius: 10px;
+    padding: 10px 12px; border-left: 3px solid var(--sand);
+  }
+  .voice-text { font-size: 12px; color: var(--ink); line-height: 1.6; font-style: italic; }
+  .voice-from { font-size: 10px; color: var(--ink-light); margin-top: 4px; }
+
+  /* カラー定義 */
+  .color-sage { color: var(--sage); }
+  .color-terra { color: var(--terracotta); }
+  .color-sand { color: var(--sand-dark); }
+  .color-blue { color: var(--blue); }
+  .color-lav { color: var(--lavender); }
+
+  .bg-sage { background: var(--sage-light); }
+  .bg-terra { background: var(--terra-light); }
+  .bg-sand { background: #F4EFE6; }
+  .bg-blue { background: var(--blue-light); }
+  .bg-lav { background: var(--lav-light); }
+
+  .bar-sage { background: var(--sage); }
+  .bar-terra { background: var(--terracotta); }
+  .bar-sand { background: var(--sand); }
+  .bar-blue { background: var(--blue); }
+  .bar-lav { background: var(--lavender); }
+
+  .genre-sage { background: var(--sage-light); color: var(--sage-dark); }
+  .genre-terra { background: var(--terra-light); color: var(--terracotta); }
+  .genre-sand { background: #F4EFE6; color: var(--sand-dark); }
+  .genre-blue { background: var(--blue-light); color: var(--blue); }
+  .genre-lav { background: var(--lav-light); color: var(--lavender); }
+
+  /* 依頼ボタン */
+  .request-banner {
+    background: var(--sage); border-radius: 16px;
+    padding: 16px; margin-top: 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .request-banner:hover { background: var(--sage-dark); }
+  .request-banner-text h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px; font-weight: 700; color: white; margin-bottom: 3px;
+  }
+  .request-banner-text p { font-size: 11px; color: rgba(255,255,255,0.8); }
+
+  /* フィルター非表示 */
+  .record-item { transition: all 0.2s; }
+  .record-item.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C7 2 4 4.5 4 7.5c0 2 1 3.5 2.5 4.5L6 15l3-1.5c.3.1.6.1 1 .1 3 0 6-2 6-5.1C16 5 13.3 2 10 2z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">まちのて</div>
+      <div class="header-sub">活動実績</div>
+    </div>
+  </div>
+</div>
+
+<!-- ヒーロー -->
+<div class="hero">
+  <div class="hero-label">清澄白河エリア 累計実績</div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">47<span>件</span></div>
+      <div class="hero-stat-label">作業回数</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">63<span>h</span></div>
+      <div class="hero-stat-label">累計時間</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">12<span>店</span></div>
+      <div class="hero-stat-label">参加店舗</div>
+    </div>
+  </div>
+  <div class="hero-since">2024年4月 活動開始</div>
+</div>
+
+<!-- フィルターバー -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="filter-chip active" onclick="filterBy('all', this)">
+      <span class="filter-chip-icon">🌿</span>すべて
+    </div>
+    <div class="filter-chip" onclick="filterBy('cleaning', this)">
+      <span class="filter-chip-icon">🧹</span>清掃・美化
+    </div>
+    <div class="filter-chip" onclick="filterBy('cargo', this)">
+      <span class="filter-chip-icon">📦</span>荷物・搬入
+    </div>
+    <div class="filter-chip" onclick="filterBy('delivery', this)">
+      <span class="filter-chip-icon">📮</span>配布・周知
+    </div>
+    <div class="filter-chip" onclick="filterBy('event', this)">
+      <span class="filter-chip-icon">🎪</span>イベント補助
+    </div>
+    <div class="filter-chip" onclick="filterBy('other', this)">
+      <span class="filter-chip-icon">✨</span>その他
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ジャンル別サマリー -->
+  <div class="section-title" id="summaryTitle">ジャンル別</div>
+  <div class="genre-summary" id="genreSummary">
+    <div class="genre-card" onclick="filterBy('cleaning', document.querySelector('[onclick*=cleaning]'))">
+      <div class="genre-card-icon bg-sage">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M8 20L14 8L20 20" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M10 16L18 16" stroke="#7A9E87" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M6 22L22 22" stroke="#D4C4A8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="genre-card-name">清掃・美化</div>
+      <div class="genre-card-count color-sage">18<span style="font-size:13px;font-weight:400"> 件</span></div>
+      <div class="genre-card-unit">累計 24時間</div>
+      <div class="genre-bar bar-sage"></div>
+    </div>
+
+    <div class="genre-card" onclick="filterBy('cargo', document.querySelector('[onclick*=cargo]'))">
+      <div class="genre-card-icon bg-terra">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <rect x="6" y="12" width="16" height="11" rx="2" fill="#F7EDE7" stroke="#C47A5A" stroke-width="1.6"/>
+          <path d="M10 12L10 9C10 7.3 11.3 6 13 6L15 6C16.7 6 18 7.3 18 9L18 12" stroke="#C47A5A" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="genre-card-name">荷物・搬入</div>
+      <div class="genre-card-count color-terra">12<span style="font-size:13px;font-weight:400"> 件</span></div>
+      <div class="genre-card-unit">累計 18時間</div>
+      <div class="genre-bar bar-terra"></div>
+    </div>
+
+    <div class="genre-card" onclick="filterBy('delivery', document.querySelector('[onclick*=delivery]'))">
+      <div class="genre-card-icon bg-sand">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M5 10L14 5L23 10L23 21C23 21.6 22.6 22 22 22L6 22C5.4 22 5 21.6 5 21Z" fill="#F4EFE6" stroke="#B89868" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M5 10L14 16L23 10" stroke="#B89868" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="genre-card-name">配布・周知</div>
+      <div class="genre-card-count color-sand">9<span style="font-size:13px;font-weight:400"> 件</span></div>
+      <div class="genre-card-unit">累計 11時間</div>
+      <div class="genre-bar bar-sand"></div>
+    </div>
+
+    <div class="genre-card" onclick="filterBy('event', document.querySelector('[onclick*=event]'))">
+      <div class="genre-card-icon bg-blue">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <path d="M14 4L16.5 10L23 10.5L18 15L19.5 22L14 18.5L8.5 22L10 15L5 10.5L11.5 10Z" fill="#E8EFF7" stroke="#5B8BBF" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="genre-card-name">イベント補助</div>
+      <div class="genre-card-count color-blue">6<span style="font-size:13px;font-weight:400"> 件</span></div>
+      <div class="genre-card-unit">累計 8時間</div>
+      <div class="genre-bar bar-blue"></div>
+    </div>
+  </div>
+
+  <!-- 実績一覧 -->
+  <div class="section-title">
+    <span id="listTitle">最近の活動</span>
+    <span class="section-count" id="listCount">47件</span>
+  </div>
+
+  <!-- 清掃 -->
+  <div class="record-item" data-genre="cleaning">
+    <div class="record-card">
+      <div class="record-card-inner">
+        <div class="record-header">
+          <div>
+            <div class="record-genre genre-sage">🧹 清掃・美化</div>
+            <div class="record-title">商店街アーケード下の落ち葉・ゴミ清掃</div>
+          </div>
+          <div class="record-date">6月8日</div>
+        </div>
+        <div class="record-meta">
+          <div class="meta-chip">⏱ 1時間30分</div>
+          <div class="meta-chip">👥 3名</div>
+          <div class="meta-chip">📍 清澄白河エリア</div>
+        </div>
+        <div class="voice-box">
+          <div class="voice-text">「毎週来てくれるようになって、お客さんにも気持ちいいと言ってもらえました」</div>
+          <div class="voice-from">— 清澄白河商店街 飲食店</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="record-item" data-genre="cargo">
+    <div class="record-card">
+      <div class="record-card-inner">
+        <div class="record-header">
+          <div>
+            <div class="record-genre genre-terra">📦 荷物・搬入</div>
+            <div class="record-title">季節商品の倉庫への移動・仕分け</div>
+          </div>
+          <div class="record-date">6月5日</div>
+        </div>
+        <div class="record-meta">
+          <div class="meta-chip">⏱ 2時間</div>
+          <div class="meta-chip">👥 2名</div>
+          <div class="meta-chip">📍 清澄白河エリア</div>
+        </div>
+        <div class="voice-box">
+          <div class="voice-text">「重い段ボールも丁寧に運んでくれました。来てくれてとても助かりました」</div>
+          <div class="voice-from">— 清澄白河商店街 雑貨店</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="record-item" data-genre="event">
+    <div class="record-card">
+      <div class="record-card-inner">
+        <div class="record-header">
+          <div>
+            <div class="record-genre genre-blue">🎪 イベント補助</div>
+            <div class="record-title">商店街夏祭りの会場設営・テント設置補助</div>
+          </div>
+          <div class="record-date">5月28日</div>
+        </div>
+        <div class="record-meta">
+          <div class="meta-chip">⏱ 3時間</div>
+          <div class="meta-chip">👥 4名</div>
+          <div class="meta-chip">📍 清澄白河エリア</div>
+        </div>
+        <div class="voice-box">
+          <div class="voice-text">「人手が足りなかったところを助けてもらいました。みなさん笑顔で働いてくれて、こちらも元気もらいました」</div>
+          <div class="voice-from">— 清澄白河商店街 イベント委員会</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="record-item" data-genre="delivery">
+    <div class="record-card">
+      <div class="record-card-inner">
+        <div class="record-header">
+          <div>
+            <div class="record-genre genre-sand">📮 配布・周知</div>
+            <div class="record-title">商店街セールのチラシポスティング</div>
+          </div>
+          <div class="record-date">5月20日</div>
+        </div>
+        <div class="record-meta">
+          <div class="meta-chip">⏱ 1時間</div>
+          <div class="meta-chip">👥 2名</div>
+          <div class="meta-chip">📍 清澄白河エリア</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="record-item" data-genre="cleaning">
+    <div class="record-card">
+      <div class="record-card-inner">
+        <div class="record-header">
+          <div>
+            <div class="record-genre genre-sage">🧹 清掃・美化</div>
+            <div class="record-title">店舗前プランターの植え替え・水やり</div>
+          </div>
+          <div class="record-date">5月15日</div>
+        </div>
+        <div class="record-meta">
+          <div class="meta-chip">⏱ 45分</div>
+          <div class="meta-chip">👥 2名</div>
+          <div class="meta-chip">📍 清澄白河エリア</div>
+        </div>
+        <div class="voice-box">
+          <div class="voice-text">「植物の扱いがとても丁寧で驚きました。また頼みたいです」</div>
+          <div class="voice-from">— 清澄白河商店街 書店</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="record-item" data-genre="cargo">
+    <div class="record-card">
+      <div class="record-card-inner">
+        <div class="record-header">
+          <div>
+            <div class="record-genre genre-terra">📦 荷物・搬入</div>
+            <div class="record-title">新商品入荷時の陳列棚への並べ替え補助</div>
+          </div>
+          <div class="record-date">5月10日</div>
+        </div>
+        <div class="record-meta">
+          <div class="meta-chip">⏱ 1時間</div>
+          <div class="meta-chip">👥 2名</div>
+          <div class="meta-chip">📍 清澄白河エリア</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 依頼バナー -->
+  <div class="request-banner" onclick="alert('依頼フォームへ移動します')">
+    <div class="request-banner-text">
+      <h3>あなたのお店でも試してみませんか？</h3>
+      <p>「来てくれたら嬉しい」くらいの気持ちで大丈夫です</p>
+    </div>
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <circle cx="16" cy="16" r="16" fill="rgba(255,255,255,0.15)"/>
+      <path d="M13 10l6 6-6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+</div>
+
+<script>
+  function filterBy(genre, chipEl) {
+    // チップの切り替え
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    if (chipEl) chipEl.classList.add('active');
+
+    const items = document.querySelectorAll('.record-item');
+    let count = 0;
+
+    items.forEach(item => {
+      if (genre === 'all' || item.dataset.genre === genre) {
+        item.classList.remove('hidden');
+        count++;
+      } else {
+        item.classList.add('hidden');
+      }
+    });
+
+    // サマリーの表示切り替え
+    const summary = document.getElementById('genreSummary');
+    const summaryTitle = document.getElementById('summaryTitle');
+    if (genre === 'all') {
+      summary.style.display = 'grid';
+      summaryTitle.style.display = 'flex';
+      document.getElementById('listTitle').textContent = '最近の活動';
+      document.getElementById('listCount').textContent = '47件';
+    } else {
+      summary.style.display = 'none';
+      summaryTitle.style.display = 'none';
+      const names = { cleaning:'清掃・美化', cargo:'荷物・搬入', delivery:'配布・周知', event:'イベント補助', other:'その他' };
+      document.getElementById('listTitle').textContent = names[genre] + ' の実績';
+      document.getElementById('listCount').textContent = count + '件';
+    }
+  }
+</script>
+</body>
+</html>

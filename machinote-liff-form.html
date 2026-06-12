@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>作業を依頼する｜まちのて</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --ink:        #2C2A26;
+    --ink-light:  #6B6760;
+    --warm-bg:    #F7F3EE;
+    --cream:      #EDE8E0;
+    --sage:       #7A9E87;
+    --sage-light: #EBF3EE;
+    --sage-dark:  #5C8470;
+    --terracotta: #C47A5A;
+    --terra-light:#F7EDE7;
+    --sand:       #D4C4A8;
+    --white:      #FDFCFA;
+    --border:     #E2DDD6;
+  }
+
+  body {
+    background: var(--warm-bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* ヘッダー */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-logo {
+    width: 28px; height: 28px;
+    background: var(--sage);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 1px;
+  }
+
+  /* プログレスバー */
+  .progress-wrap {
+    padding: 14px 20px 0;
+  }
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 6px;
+  }
+  .step-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-light);
+    flex-shrink: 0;
+    transition: all 0.3s;
+    position: relative;
+    z-index: 1;
+  }
+  .step-dot.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: white;
+  }
+  .step-dot.done {
+    background: var(--sage-light);
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 2px;
+    transition: background 0.3s;
+  }
+  .step-line.done { background: var(--sage); }
+  .progress-label {
+    font-size: 11px;
+    color: var(--ink-light);
+    text-align: right;
+  }
+  .progress-label span {
+    color: var(--sage);
+    font-weight: 700;
+  }
+
+  /* メインコンテンツ */
+  .main { padding: 20px; }
+
+  /* ステップカード */
+  .step-card {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+  .step-card.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-heading {
+    margin-bottom: 20px;
+  }
+  .step-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--sage);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .step-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .step-desc {
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-top: 4px;
+    line-height: 1.6;
+  }
+
+  /* 温度感カード選択 */
+  .temp-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .temp-card {
+    background: var(--white);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .temp-card:hover { border-color: var(--sage-light); background: var(--sage-light); }
+  .temp-card.selected { border-color: var(--sage); background: var(--sage-light); }
+  .temp-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+  .temp-card-text h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .temp-card-text p {
+    font-size: 11px;
+    color: var(--ink-light);
+    line-height: 1.5;
+  }
+  .temp-card.selected .temp-card-text h3 { color: var(--sage-dark); }
+
+  /* 作業種別グリッド */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .category-item {
+    background: var(--white);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .category-item:hover { border-color: var(--sage); background: var(--sage-light); }
+  .category-item.selected { border-color: var(--sage); background: var(--sage-light); }
+  .category-icon-wrap {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--warm-bg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .category-item.selected .category-icon-wrap { background: white; }
+  .category-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .category-item.selected .category-label { color: var(--sage-dark); }
+
+  /* その他テキストエリア */
+  .other-textarea-wrap {
+    display: none;
+    margin-top: 12px;
+  }
+  .other-textarea-wrap.visible { display: block; }
+
+  /* テキストエリア共通 */
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field-label .optional {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--ink-light);
+    background: var(--cream);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    line-height: 1.7;
+    resize: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  textarea:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(122, 158, 135, 0.12);
+  }
+  textarea::placeholder, input::placeholder {
+    color: #BDB8B0;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  /* フィールドグループ */
+  .field-group {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .field-group + .field-group { margin-top: 0; }
+
+  /* ヒントテキスト */
+  .hint {
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 6px;
+    line-height: 1.6;
+    padding-left: 2px;
+  }
+
+  /* 確認画面 */
+  .confirm-section {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .confirm-section-header {
+    background: var(--cream);
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-light);
+    letter-spacing: 0.1em;
+  }
+  .confirm-row {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--warm-bg);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .confirm-row:last-child { border-bottom: none; }
+  .confirm-key {
+    font-size: 11px;
+    color: var(--ink-light);
+    min-width: 72px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .confirm-val {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+    font-weight: 500;
+  }
+  .confirm-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* 注意書き */
+  .notice-box {
+    background: var(--terra-light);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .notice-icon { flex-shrink: 0; margin-top: 1px; }
+  .notice-text {
+    font-size: 11px;
+    color: var(--terracotta);
+    line-height: 1.7;
+    font-weight: 500;
+  }
+
+  /* ボトムナビ */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px 24px;
+    display: flex;
+    gap: 10px;
+  }
+  .btn-back {
+    flex: 0 0 72px;
+    height: 48px;
+    background: var(--cream);
+    border: none;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-light);
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: background 0.2s;
+  }
+  .btn-back:hover { background: var(--border); }
+  .btn-next {
+    flex: 1;
+    height: 48px;
+    background: var(--sage);
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    font-family: 'Noto Serif JP', serif;
+    letter-spacing: 0.05em;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-next:hover { background: var(--sage-dark); }
+  .btn-next:active { transform: scale(0.98); }
+  .btn-next.submit {
+    background: var(--terracotta);
+  }
+  .btn-next.submit:hover { background: #B06A4A; }
+
+  /* 完了画面 */
+  .complete-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .complete-screen.active { display: block; }
+  .complete-icon {
+    width: 80px; height: 80px;
+    background: var(--sage-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .complete-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .complete-desc {
+    font-size: 13px;
+    color: var(--ink-light);
+    line-height: 1.8;
+    margin-bottom: 28px;
+  }
+  .receipt-box {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 16px;
+    text-align: left;
+    margin-bottom: 20px;
+  }
+  .receipt-num {
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-bottom: 4px;
+  }
+  .receipt-id {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--sage);
+    letter-spacing: 0.1em;
+  }
+  .btn-close {
+    width: 100%;
+    height: 48px;
+    background: var(--sage);
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    font-family: 'Noto Serif JP', serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C7 2 4 4.5 4 7.5c0 2 1 3.5 2.5 4.5L6 15l3-1.5c.3.1.6.1 1 .1 3 0 6-2 6-5.1C16 5 13.3 2 10 2z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">まちのて</div>
+      <div class="header-sub">作業依頼フォーム</div>
+    </div>
+  </div>
+</div>
+
+<!-- プログレス -->
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-steps">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+    <div class="step-line" id="line3"></div>
+    <div class="step-dot" id="dot4">4</div>
+  </div>
+  <div class="progress-label">STEP <span id="currentStep">1</span> / 4</div>
+</div>
+
+<div class="main">
+
+  <!-- STEP 1: 温度感 -->
+  <div class="step-card active" id="step1">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 1</div>
+      <div class="step-title">この依頼は<br>どんな感じですか？</div>
+      <div class="step-desc">今の状況に一番近いものを選んでください</div>
+    </div>
+
+    <div class="temp-cards">
+      <div class="temp-card" onclick="selectTemp(this, '日時が決まっている')">
+        <div class="temp-icon" style="background:#E8F0FB;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="17" rx="3" stroke="#5B8BBF" stroke-width="1.8" fill="#E8F0FB"/>
+            <path d="M3 9h18" stroke="#5B8BBF" stroke-width="1.6"/>
+            <path d="M8 3v3M16 3v3" stroke="#5B8BBF" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="15" r="2.5" fill="#5B8BBF" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="temp-card-text">
+          <h3>日時が決まっている</h3>
+          <p>「来週火曜の午前中にお願いしたい」</p>
+        </div>
+      </div>
+
+      <div class="temp-card" onclick="selectTemp(this, '日時は相談したい')">
+        <div class="temp-icon" style="background:#EBF3EE;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#7A9E87" stroke-width="1.8" fill="#EBF3EE"/>
+            <path d="M12 7v5l3 3" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="temp-card-text">
+          <h3>日時は相談したい</h3>
+          <p>「この週のどこかで来てほしい」</p>
+        </div>
+      </div>
+
+      <div class="temp-card" onclick="selectTemp(this, 'まずは試してみたい')">
+        <div class="temp-icon" style="background:#F7EDE7;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C12 3 6 6 6 12c0 3.3 2.7 6 6 6s6-2.7 6-6c0-6-6-9-6-9z" fill="#F7EDE7" stroke="#C47A5A" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 12v-3M12 15v.5" stroke="#C47A5A" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="temp-card-text">
+          <h3>まずは試してみたい</h3>
+          <p>「どんな作業ができるか一度見てみたい」</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: 作業種別 -->
+  <div class="step-card" id="step2">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 2</div>
+      <div class="step-title">作業の種類を<br>教えてください</div>
+      <div class="step-desc">一番近いものを選んでください</div>
+    </div>
+
+    <div class="category-grid">
+      <div class="category-item" onclick="selectCategory(this, '清掃・美化')">
+        <div class="category-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M8 20 L14 8 L20 20" stroke="#7A9E87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M10 16 L18 16" stroke="#7A9E87" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M6 22 L22 22" stroke="#D4C4A8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M14 8 L14 5" stroke="#C47A5A" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="category-label">清掃・美化</div>
+      </div>
+
+      <div class="category-item" onclick="selectCategory(this, '荷物・搬入')">
+        <div class="category-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="6" y="12" width="16" height="11" rx="2" fill="#EBF3EE" stroke="#7A9E87" stroke-width="1.6"/>
+            <path d="M10 12 L10 9 C10 7.3 11.3 6 13 6 L15 6 C16.7 6 18 7.3 18 9 L18 12" stroke="#7A9E87" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M11 17 L17 17" stroke="#7A9E87" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="category-label">荷物・搬入</div>
+      </div>
+
+      <div class="category-item" onclick="selectCategory(this, '配布・周知')">
+        <div class="category-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M5 10 L14 5 L23 10 L23 21 C23 21.6 22.6 22 22 22 L6 22 C5.4 22 5 21.6 5 21 Z" fill="#EBF3EE" stroke="#7A9E87" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M5 10 L14 16 L23 10" stroke="#7A9E87" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="category-label">配布・周知</div>
+      </div>
+
+      <div class="category-item" onclick="selectCategory(this, 'イベント補助')">
+        <div class="category-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M14 4 L16.5 10 L23 10.5 L18 15 L19.5 22 L14 18.5 L8.5 22 L10 15 L5 10.5 L11.5 10 Z" fill="#EBF3EE" stroke="#7A9E87" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="category-label">イベント補助</div>
+      </div>
+
+      <div class="category-item" onclick="selectCategory(this, 'その他')" id="categoryOther" style="grid-column: span 2;">
+        <div class="category-icon-wrap" style="width:44px;height:44px;">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <circle cx="8" cy="14" r="2" fill="#D4C4A8"/>
+            <circle cx="14" cy="14" r="2" fill="#C4A882"/>
+            <circle cx="20" cy="14" r="2" fill="#B89868"/>
+          </svg>
+        </div>
+        <div class="category-label">その他・はじめての依頼</div>
+      </div>
+    </div>
+
+    <div class="other-textarea-wrap" id="otherTextarea">
+      <div style="margin-top:4px;">
+        <div class="field-label">どんな作業か教えてください</div>
+        <textarea id="otherDetail" rows="3" placeholder="例）シャッターに絡まったツタの除去
+　　イベント用の看板を倉庫から出したい
+　　季節の飾り付けを手伝ってほしい
+　　ゴミ置き場の整理整頓"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: 日時・詳細 -->
+  <div class="step-card" id="step3">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 3</div>
+      <div class="step-title">日時と作業の<br>詳細を教えてください</div>
+      <div class="step-desc">思ったままに書いてもらえればOKです</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">
+        希望日時メモ
+      </div>
+      <textarea id="dateNote" rows="4" placeholder="例）毎週木曜の午前中が理想です
+　　来月のイベント前日に来てほしい
+　　平日ならいつでもOK
+　　まずは30分だけ試してみたい
+　　急ぎではないので空いているときに"></textarea>
+      <div class="hint">※確定ではなく「希望」で大丈夫です。施設と相談しながら決めましょう。</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">
+        作業の詳細・補足
+        <span class="optional">任意</span>
+      </div>
+      <textarea id="workDetail" rows="4" placeholder="例）店舗前の歩道の清掃です
+　　重い荷物はないので女性でも大丈夫です
+　　初回なので一緒に確認しながらやりたいです
+　　何をお願いすればいいか一緒に考えてほしい"></textarea>
+    </div>
+  </div>
+
+  <!-- STEP 4: 確認 -->
+  <div class="step-card" id="step4">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 4</div>
+      <div class="step-title">内容を確認して<br>送信してください</div>
+    </div>
+
+    <div class="notice-box">
+      <div class="notice-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#C47A5A" stroke-width="1.4"/>
+          <path d="M8 5v4M8 11v.5" stroke="#C47A5A" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="notice-text">送信後、施設スタッフが内容を確認してLINEでご連絡します。当日の状況によって対応できない場合もありますのでご了承ください。</div>
+    </div>
+
+    <div class="confirm-section">
+      <div class="confirm-section-header">依頼の内容</div>
+      <div class="confirm-row">
+        <div class="confirm-key">温度感</div>
+        <div class="confirm-val" id="confirmTemp">—</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-key">作業種別</div>
+        <div class="confirm-val" id="confirmCategory">—</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-key">希望日時</div>
+        <div class="confirm-val" id="confirmDate">—</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-key">詳細・補足</div>
+        <div class="confirm-val" id="confirmDetail">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 完了画面 -->
+  <div class="complete-screen" id="completeScreen">
+    <div class="complete-icon">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <path d="M10 20 L17 27 L30 14" stroke="#7A9E87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="complete-title">依頼を受け付けました</div>
+    <div class="complete-desc">施設スタッフが確認後、<br>LINEでご連絡いたします。<br>しばらくお待ちください🌿</div>
+    <div class="receipt-box">
+      <div class="receipt-num">受付番号</div>
+      <div class="receipt-id" id="receiptId">MT-2024-0001</div>
+    </div>
+    <button class="btn-close" onclick="closeForm()">LINEに戻る</button>
+  </div>
+
+</div>
+
+<!-- ボトムナビ -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="btn-back" id="btnBack" onclick="prevStep()" style="display:none">戻る</button>
+  <button class="btn-next" id="btnNext" onclick="nextStep()">
+    次へ
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path d="M5 3l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 4;
+  let selectedTemp = '';
+  let selectedCategory = '';
+
+  function selectTemp(el, val) {
+    document.querySelectorAll('.temp-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedTemp = val;
+  }
+
+  function selectCategory(el, val) {
+    document.querySelectorAll('.category-item').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedCategory = val;
+    const otherWrap = document.getElementById('otherTextarea');
+    if (val === 'その他') {
+      otherWrap.classList.add('visible');
+    } else {
+      otherWrap.classList.remove('visible');
+    }
+  }
+
+  function updateProgress(step) {
+    for (let i = 1; i <= totalSteps; i++) {
+      const dot = document.getElementById('dot' + i);
+      if (i < step) { dot.className = 'step-dot done'; dot.innerHTML = '✓'; }
+      else if (i === step) { dot.className = 'step-dot active'; dot.innerHTML = i; }
+      else { dot.className = 'step-dot'; dot.innerHTML = i; }
+    }
+    for (let i = 1; i < totalSteps; i++) {
+      const line = document.getElementById('line' + i);
+      line.className = 'step-line' + (i < step ? ' done' : '');
+    }
+    document.getElementById('currentStep').textContent = step;
+  }
+
+  function updateConfirm() {
+    const dateVal = document.getElementById('dateNote').value || '（未入力）';
+    const detailVal = document.getElementById('workDetail').value || '（未入力）';
+    const categoryVal = selectedCategory === 'その他'
+      ? 'その他：' + (document.getElementById('otherDetail').value || '未記入')
+      : selectedCategory;
+
+    document.getElementById('confirmTemp').innerHTML = `<span class="confirm-tag">${selectedTemp}</span>`;
+    document.getElementById('confirmCategory').innerHTML = `<span class="confirm-tag">${categoryVal}</span>`;
+    document.getElementById('confirmDate').textContent = dateVal;
+    document.getElementById('confirmDetail').textContent = detailVal;
+  }
+
+  function nextStep() {
+    if (currentStep === 1 && !selectedTemp) {
+      alert('依頼の温度感を選んでください');
+      return;
+    }
+    if (currentStep === 2 && !selectedCategory) {
+      alert('作業の種類を選んでください');
+      return;
+    }
+    if (currentStep === 3) {
+      const dateNote = document.getElementById('dateNote').value.trim();
+      if (!dateNote) { alert('希望日時メモを入力してください'); return; }
+    }
+    if (currentStep === 4) {
+      submitForm();
+      return;
+    }
+    if (currentStep === 3) updateConfirm();
+
+    document.getElementById('step' + currentStep).classList.remove('active');
+    currentStep++;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress(currentStep);
+
+    if (currentStep === 4) updateConfirm();
+
+    document.getElementById('btnBack').style.display = 'block';
+    if (currentStep === 4) {
+      document.getElementById('btnNext').textContent = '';
+      document.getElementById('btnNext').innerHTML = '送信する <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      document.getElementById('btnNext').classList.add('submit');
+    }
+    window.scrollTo(0,0);
+  }
+
+  function prevStep() {
+    if (currentStep <= 1) return;
+    document.getElementById('step' + currentStep).classList.remove('active');
+    currentStep--;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress(currentStep);
+    if (currentStep === 1) document.getElementById('btnBack').style.display = 'none';
+    document.getElementById('btnNext').classList.remove('submit');
+    document.getElementById('btnNext').innerHTML = '次へ <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    window.scrollTo(0,0);
+  }
+
+  function submitForm() {
+    // 受付番号生成
+    const now = new Date();
+    const id = 'MT-' + now.getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+    document.getElementById('receiptId').textContent = id;
+
+    // 全STEPを非表示
+    for (let i = 1; i <= totalSteps; i++) {
+      document.getElementById('step' + i).classList.remove('active');
+    }
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('bottomNav').style.display = 'none';
+    document.getElementById('completeScreen').classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function closeForm() {
+    alert('LINEに戻ります（実装時はliff.closeWindow()を呼び出します）');
+  }
+</script>
+</body>
+</html>

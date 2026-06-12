@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>店舗情報の登録｜まちのて</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --ink:        #2C2A26;
+    --ink-light:  #6B6760;
+    --warm-bg:    #F7F3EE;
+    --cream:      #EDE8E0;
+    --sage:       #7A9E87;
+    --sage-light: #EBF3EE;
+    --sage-dark:  #5C8470;
+    --terracotta: #C47A5A;
+    --terra-light:#F7EDE7;
+    --sand:       #D4C4A8;
+    --white:      #FDFCFA;
+    --border:     #E2DDD6;
+  }
+
+  body {
+    background: var(--warm-bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* ヘッダー */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 28px; height: 28px;
+    background: var(--sage);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: 0.05em;
+  }
+  .header-sub { font-size: 11px; color: var(--ink-light); margin-top: 1px; }
+
+  /* ウェルカムバナー */
+  .welcome-banner {
+    background: var(--sage);
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .welcome-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .welcome-text h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px; font-weight: 700; color: white;
+    margin-bottom: 4px; line-height: 1.4;
+  }
+  .welcome-text p {
+    font-size: 11px; color: rgba(255,255,255,0.8); line-height: 1.6;
+  }
+
+  /* プログレス */
+  .progress-wrap { padding: 14px 20px 0; }
+  .progress-steps {
+    display: flex; align-items: center; gap: 0; margin-bottom: 6px;
+  }
+  .step-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--cream); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--ink-light);
+    flex-shrink: 0; transition: all 0.3s; position: relative; z-index: 1;
+  }
+  .step-dot.active { background: var(--sage); border-color: var(--sage); color: white; }
+  .step-dot.done { background: var(--sage-light); border-color: var(--sage); color: var(--sage); }
+  .step-line {
+    flex: 1; height: 2px; background: var(--border); margin: 0 2px; transition: background 0.3s;
+  }
+  .step-line.done { background: var(--sage); }
+  .progress-label { font-size: 11px; color: var(--ink-light); text-align: right; }
+  .progress-label span { color: var(--sage); font-weight: 700; }
+
+  .main { padding: 20px; }
+
+  /* ステップカード */
+  .step-card { display: none; animation: fadeIn 0.25s ease; }
+  .step-card.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-heading { margin-bottom: 20px; }
+  .step-eyebrow {
+    font-size: 10px; letter-spacing: 0.2em; color: var(--sage);
+    text-transform: uppercase; font-weight: 700; margin-bottom: 4px;
+  }
+  .step-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.4;
+  }
+  .step-desc { font-size: 12px; color: var(--ink-light); margin-top: 4px; line-height: 1.6; }
+
+  /* フィールドグループ */
+  .field-group {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field-item { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    font-size: 12px; font-weight: 700; color: var(--ink);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .required-tag {
+    font-size: 10px; font-weight: 400; color: white;
+    background: var(--terracotta); padding: 1px 6px; border-radius: 4px;
+  }
+  .optional-tag {
+    font-size: 10px; font-weight: 400; color: var(--ink-light);
+    background: var(--cream); padding: 1px 6px; border-radius: 4px;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  select {
+    width: 100%;
+    background: var(--warm-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(122,158,135,0.12);
+    background: var(--white);
+  }
+  input::placeholder { color: #BDB8B0; font-size: 13px; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6760' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  .hint { font-size: 11px; color: var(--ink-light); line-height: 1.6; padding-left: 2px; }
+
+  /* 写真アップロード */
+  .photo-upload {
+    background: var(--warm-bg);
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .photo-upload:hover { border-color: var(--sage); background: var(--sage-light); }
+  .photo-upload-icon { margin-bottom: 8px; }
+  .photo-upload-text { font-size: 13px; font-weight: 700; color: var(--ink-light); }
+  .photo-upload-sub { font-size: 11px; color: var(--ink-light); opacity: 0.7; margin-top: 3px; }
+
+  /* 業種グリッド */
+  .industry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .industry-item {
+    background: var(--warm-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-light);
+    line-height: 1.4;
+  }
+  .industry-item:hover { border-color: var(--sage); background: var(--sage-light); }
+  .industry-item.selected { border-color: var(--sage); background: var(--sage-light); color: var(--sage-dark); font-weight: 700; }
+  .industry-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  /* 同意チェック */
+  .agree-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .agree-item.checked { border-color: var(--sage); background: var(--sage-light); }
+  .agree-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .checkbox {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .agree-item.checked .checkbox {
+    background: var(--sage); border-color: var(--sage);
+  }
+  .agree-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .agree-body { font-size: 11px; color: var(--ink-light); line-height: 1.7; }
+  .agree-link { color: var(--sage); text-decoration: underline; }
+
+  /* 確認画面 */
+  .confirm-section {
+    background: var(--white); border-radius: 16px;
+    border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px;
+  }
+  .confirm-section-header {
+    background: var(--cream); padding: 8px 16px;
+    font-size: 11px; font-weight: 700; color: var(--ink-light); letter-spacing: 0.1em;
+  }
+  .confirm-row {
+    padding: 12px 16px; border-bottom: 1px solid var(--warm-bg);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .confirm-row:last-child { border-bottom: none; }
+  .confirm-key { font-size: 11px; color: var(--ink-light); min-width: 80px; flex-shrink: 0; padding-top: 1px; }
+  .confirm-val { font-size: 13px; color: var(--ink); line-height: 1.6; font-weight: 500; }
+
+  /* 完了画面 */
+  .complete-screen { display: none; text-align: center; padding: 40px 20px; }
+  .complete-screen.active { display: block; }
+  .complete-icon {
+    width: 80px; height: 80px; background: var(--sage-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+  }
+  .complete-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 10px;
+  }
+  .complete-desc { font-size: 13px; color: var(--ink-light); line-height: 1.8; margin-bottom: 28px; }
+  .complete-card {
+    background: var(--white); border-radius: 16px; border: 1px solid var(--border);
+    padding: 16px; text-align: left; margin-bottom: 20px;
+  }
+  .complete-card-label { font-size: 11px; color: var(--ink-light); margin-bottom: 4px; }
+  .complete-card-val {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px; font-weight: 700; color: var(--sage);
+  }
+  .btn-primary {
+    width: 100%; height: 48px; background: var(--sage); border: none;
+    border-radius: 12px; font-size: 14px; font-weight: 700; color: white;
+    cursor: pointer; font-family: 'Noto Serif JP', serif; letter-spacing: 0.05em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--sage-dark); }
+
+  /* ボトムナビ */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--white); border-top: 1px solid var(--border);
+    padding: 12px 20px 24px; display: flex; gap: 10px;
+  }
+  .btn-back {
+    flex: 0 0 72px; height: 48px; background: var(--cream); border: none;
+    border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--ink-light);
+    cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: background 0.2s;
+  }
+  .btn-back:hover { background: var(--border); }
+  .btn-next {
+    flex: 1; height: 48px; background: var(--sage); border: none;
+    border-radius: 12px; font-size: 14px; font-weight: 700; color: white;
+    cursor: pointer; font-family: 'Noto Serif JP', serif; letter-spacing: 0.05em;
+    transition: background 0.2s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-next:hover { background: var(--sage-dark); }
+  .btn-next:active { transform: scale(0.98); }
+  .btn-next.submit { background: var(--terracotta); }
+  .btn-next.submit:hover { background: #B06A4A; }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C7 2 4 4.5 4 7.5c0 2 1 3.5 2.5 4.5L6 15l3-1.5c.3.1.6.1 1 .1 3 0 6-2 6-5.1C16 5 13.3 2 10 2z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">まちのて</div>
+      <div class="header-sub">店舗情報の登録</div>
+    </div>
+  </div>
+</div>
+
+<!-- ウェルカムバナー -->
+<div class="welcome-banner">
+  <div class="welcome-icon">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="white" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+      <path d="M9 22V12h6v10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="welcome-text">
+    <h2>はじめまして！<br>まちのてへようこそ</h2>
+    <p>初回だけ店舗情報を登録してください。<br>次回からすぐに依頼できます。</p>
+  </div>
+</div>
+
+<!-- プログレス -->
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-steps">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+    <div class="step-line" id="line3"></div>
+    <div class="step-dot" id="dot4">4</div>
+  </div>
+  <div class="progress-label">STEP <span id="currentStep">1</span> / 4</div>
+</div>
+
+<div class="main">
+
+  <!-- STEP1: 店舗情報 -->
+  <div class="step-card active" id="step1">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 1</div>
+      <div class="step-title">お店の情報を<br>教えてください</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-item">
+        <div class="field-label">店舗名 <span class="required-tag">必須</span></div>
+        <input type="text" id="shopName" placeholder="例）清澄堂書店">
+      </div>
+      <div class="field-item">
+        <div class="field-label">住所 <span class="required-tag">必須</span></div>
+        <input type="text" id="shopAddress" placeholder="例）東京都江東区白河1-2-3">
+        <div class="hint">作業場所の特定に使用します</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label" style="margin-bottom:10px;">業種 <span class="optional-tag">任意</span></div>
+      <div class="industry-grid">
+        <div class="industry-item" onclick="selectIndustry(this)">
+          <span class="industry-icon">🍽️</span>飲食
+        </div>
+        <div class="industry-item" onclick="selectIndustry(this)">
+          <span class="industry-icon">👗</span>アパレル
+        </div>
+        <div class="industry-item" onclick="selectIndustry(this)">
+          <span class="industry-icon">📚</span>書籍・雑貨
+        </div>
+        <div class="industry-item" onclick="selectIndustry(this)">
+          <span class="industry-icon">💇</span>美容・健康
+        </div>
+        <div class="industry-item" onclick="selectIndustry(this)">
+          <span class="industry-icon">🛒</span>食料品
+        </div>
+        <div class="industry-item" onclick="selectIndustry(this)">
+          <span class="industry-icon">🏪</span>その他
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-item">
+        <div class="field-label">店舗の写真 <span class="optional-tag">任意</span></div>
+        <div class="photo-upload">
+          <div class="photo-upload-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <rect x="3" y="7" width="22" height="17" rx="3" stroke="#B0A898" stroke-width="1.6" fill="none"/>
+              <circle cx="14" cy="15" r="4" stroke="#B0A898" stroke-width="1.6" fill="none"/>
+              <path d="M10 7l2-3h4l2 3" stroke="#B0A898" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+              <circle cx="21" cy="11" r="1.5" fill="#B0A898"/>
+            </svg>
+          </div>
+          <div class="photo-upload-text">タップして写真を選ぶ</div>
+          <div class="photo-upload-sub">参加店舗一覧に表示されます</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP2: 担当者情報 -->
+  <div class="step-card" id="step2">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 2</div>
+      <div class="step-title">担当者の情報を<br>教えてください</div>
+      <div class="step-desc">当日の連絡先として使用します</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-item">
+        <div class="field-label">担当者名 <span class="required-tag">必須</span></div>
+        <input type="text" id="staffName" placeholder="例）田中 花子">
+      </div>
+      <div class="field-item">
+        <div class="field-label">電話番号 <span class="required-tag">必須</span></div>
+        <input type="tel" id="staffPhone" placeholder="例）090-1234-5678">
+        <div class="hint">作業当日の緊急連絡に使用します。外部に公開されません。</div>
+      </div>
+      <div class="field-item">
+        <div class="field-label">メールアドレス <span class="optional-tag">任意</span></div>
+        <input type="email" id="staffEmail" placeholder="例）hanako@example.com">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-item">
+        <div class="field-label">参加のきっかけ <span class="optional-tag">任意</span></div>
+        <select id="howFound">
+          <option value="" disabled selected>選択してください</option>
+          <option>商店街の案内・チラシ</option>
+          <option>知人・他の店舗からの紹介</option>
+          <option>SNS・インターネット</option>
+          <option>福祉施設からの案内</option>
+          <option>その他</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP3: 同意事項 -->
+  <div class="step-card" id="step3">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 3</div>
+      <div class="step-title">ご確認・同意を<br>お願いします</div>
+      <div class="step-desc">まちのてをご利用いただくにあたって、以下をご確認ください</div>
+    </div>
+
+    <div class="agree-item" id="agree1" onclick="toggleAgree('agree1')">
+      <div class="agree-header">
+        <div class="checkbox" id="check1">
+          <svg width="12" height="10" viewBox="0 0 12 10" fill="none" style="display:none" id="check1icon">
+            <path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="agree-title">免責事項への同意</div>
+          <div class="agree-body">作業中の事故・損害については、施設側の支援員が対応します。ただし、通常の注意義務の範囲を超えた損害についての責任は負いかねます。<a class="agree-link">詳細を見る</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agree-item" id="agree2" onclick="toggleAgree('agree2')">
+      <div class="agree-header">
+        <div class="checkbox" id="check2">
+          <svg width="12" height="10" viewBox="0 0 12 10" fill="none" style="display:none" id="check2icon">
+            <path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="agree-title">個人情報の取り扱いへの同意</div>
+          <div class="agree-body">ご登録いただいた情報は、作業マッチングおよび月次明細の送付にのみ使用します。第三者への提供はいたしません。<a class="agree-link">プライバシーポリシーを見る</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agree-item" id="agree3" onclick="toggleAgree('agree3')">
+      <div class="agree-header">
+        <div class="checkbox" id="check3">
+          <svg width="12" height="10" viewBox="0 0 12 10" fill="none" style="display:none" id="check3icon">
+            <path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="agree-title">キャンセルポリシーへの同意</div>
+          <div class="agree-body">利用者の体調等により当日対応できない場合があります。その場合はLINEでご連絡します。あらかじめご了承ください。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP4: 確認 -->
+  <div class="step-card" id="step4">
+    <div class="step-heading">
+      <div class="step-eyebrow">STEP 4</div>
+      <div class="step-title">登録内容を<br>確認してください</div>
+    </div>
+
+    <div class="confirm-section">
+      <div class="confirm-section-header">店舗情報</div>
+      <div class="confirm-row">
+        <div class="confirm-key">店舗名</div>
+        <div class="confirm-val" id="confirmShopName">—</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-key">住所</div>
+        <div class="confirm-val" id="confirmAddress">—</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-key">業種</div>
+        <div class="confirm-val" id="confirmIndustry">—</div>
+      </div>
+    </div>
+
+    <div class="confirm-section">
+      <div class="confirm-section-header">担当者情報</div>
+      <div class="confirm-row">
+        <div class="confirm-key">担当者名</div>
+        <div class="confirm-val" id="confirmStaffName">—</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-key">電話番号</div>
+        <div class="confirm-val" id="confirmPhone">—</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-key">メール</div>
+        <div class="confirm-val" id="confirmEmail">未入力</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 完了画面 -->
+  <div class="complete-screen" id="completeScreen">
+    <div class="complete-icon">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <path d="M10 20L17 27L30 14" stroke="#7A9E87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="complete-title">登録が完了しました</div>
+    <div class="complete-desc">ようこそ、まちのてへ🌿<br>このまま最初の依頼を出してみましょう。</div>
+    <div class="complete-card">
+      <div class="complete-card-label">登録した店舗</div>
+      <div class="complete-card-val" id="completeName">清澄堂書店</div>
+    </div>
+    <button class="btn-primary" onclick="goToRequest()">
+      さっそく作業を依頼する
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M5 3l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+</div>
+
+<!-- ボトムナビ -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="btn-back" id="btnBack" onclick="prevStep()" style="display:none">戻る</button>
+  <button class="btn-next" id="btnNext" onclick="nextStep()">
+    次へ
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path d="M5 3l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 4;
+  let selectedIndustry = '';
+  const agreeState = { agree1: false, agree2: false, agree3: false };
+
+  function selectIndustry(el) {
+    document.querySelectorAll('.industry-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedIndustry = el.textContent.trim();
+  }
+
+  function toggleAgree(id) {
+    agreeState[id] = !agreeState[id];
+    const item = document.getElementById(id);
+    const icon = document.getElementById(id.replace('agree','check') + 'icon');
+    item.classList.toggle('checked', agreeState[id]);
+    icon.style.display = agreeState[id] ? 'block' : 'none';
+  }
+
+  function updateProgress(step) {
+    for (let i = 1; i <= totalSteps; i++) {
+      const dot = document.getElementById('dot' + i);
+      if (i < step) { dot.className = 'step-dot done'; dot.innerHTML = '✓'; }
+      else if (i === step) { dot.className = 'step-dot active'; dot.innerHTML = i; }
+      else { dot.className = 'step-dot'; dot.innerHTML = i; }
+    }
+    for (let i = 1; i < totalSteps; i++) {
+      document.getElementById('line' + i).className = 'step-line' + (i < step ? ' done' : '');
+    }
+    document.getElementById('currentStep').textContent = step;
+  }
+
+  function updateConfirm() {
+    document.getElementById('confirmShopName').textContent = document.getElementById('shopName').value || '—';
+    document.getElementById('confirmAddress').textContent = document.getElementById('shopAddress').value || '—';
+    document.getElementById('confirmIndustry').textContent = selectedIndustry || '未選択';
+    document.getElementById('confirmStaffName').textContent = document.getElementById('staffName').value || '—';
+    document.getElementById('confirmPhone').textContent = document.getElementById('staffPhone').value || '—';
+    const email = document.getElementById('staffEmail').value;
+    document.getElementById('confirmEmail').textContent = email || '未入力';
+    document.getElementById('completeName').textContent = document.getElementById('shopName').value || '—';
+  }
+
+  function nextStep() {
+    if (currentStep === 1) {
+      if (!document.getElementById('shopName').value.trim()) { alert('店舗名を入力してください'); return; }
+      if (!document.getElementById('shopAddress').value.trim()) { alert('住所を入力してください'); return; }
+    }
+    if (currentStep === 2) {
+      if (!document.getElementById('staffName').value.trim()) { alert('担当者名を入力してください'); return; }
+      if (!document.getElementById('staffPhone').value.trim()) { alert('電話番号を入力してください'); return; }
+    }
+    if (currentStep === 3) {
+      if (!agreeState.agree1 || !agreeState.agree2 || !agreeState.agree3) {
+        alert('すべての項目に同意してください'); return;
+      }
+    }
+    if (currentStep === 4) { submitForm(); return; }
+
+    document.getElementById('step' + currentStep).classList.remove('active');
+    currentStep++;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress(currentStep);
+    if (currentStep === 4) updateConfirm();
+    document.getElementById('btnBack').style.display = 'block';
+    if (currentStep === 4) {
+      document.getElementById('btnNext').innerHTML = '登録する <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      document.getElementById('btnNext').classList.add('submit');
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function prevStep() {
+    if (currentStep <= 1) return;
+    document.getElementById('step' + currentStep).classList.remove('active');
+    currentStep--;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress(currentStep);
+    if (currentStep === 1) document.getElementById('btnBack').style.display = 'none';
+    document.getElementById('btnNext').classList.remove('submit');
+    document.getElementById('btnNext').innerHTML = '次へ <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    window.scrollTo(0, 0);
+  }
+
+  function submitForm() {
+    for (let i = 1; i <= totalSteps; i++) {
+      document.getElementById('step' + i).classList.remove('active');
+    }
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('bottomNav').style.display = 'none';
+    document.getElementById('completeScreen').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goToRequest() {
+    alert('依頼フォームへ移動します（実装時はLIFF遷移）');
+  }
+</script>
+</body>
+</html>

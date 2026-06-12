@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>参加店舗・施設｜まちのて</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --ink:        #2C2A26;
+    --ink-light:  #6B6760;
+    --warm-bg:    #F7F3EE;
+    --cream:      #EDE8E0;
+    --sage:       #7A9E87;
+    --sage-light: #EBF3EE;
+    --sage-dark:  #5C8470;
+    --terracotta: #C47A5A;
+    --terra-light:#F7EDE7;
+    --sand:       #D4C4A8;
+    --white:      #FDFCFA;
+    --border:     #E2DDD6;
+    --blue:       #5B8BBF;
+    --blue-light: #E8EFF7;
+  }
+
+  body {
+    background: var(--warm-bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 28px; height: 28px; background: var(--sage); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: 0.05em;
+  }
+  .header-sub { font-size: 11px; color: var(--ink-light); margin-top: 1px; }
+
+  /* タブ */
+  .tab-bar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; padding: 0 20px;
+    position: sticky; top: 58px; z-index: 99;
+  }
+  .tab {
+    flex: 1; padding: 12px 8px; text-align: center;
+    font-size: 12px; font-weight: 700; color: var(--ink-light);
+    cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .tab.active { color: var(--sage); border-bottom-color: var(--sage); }
+
+  /* マップバナー */
+  .map-banner {
+    background: var(--blue-light);
+    border-bottom: 1px solid #D0DCF0;
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .map-banner-icon {
+    width: 36px; height: 36px; background: var(--blue); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .map-banner-text { flex: 1; }
+  .map-banner-text h3 { font-size: 12px; font-weight: 700; color: var(--blue); }
+  .map-banner-text p { font-size: 11px; color: #7090B0; margin-top: 1px; }
+
+  /* マップエリア */
+  .map-area {
+    background: #D8E8D8;
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+    display: none;
+  }
+  .map-area.open { display: block; }
+  .map-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+  }
+  .map-placeholder-text { font-size: 12px; color: #5C8070; font-weight: 700; }
+  .map-placeholder-sub { font-size: 11px; color: #7A9E87; }
+
+  /* ピンのアニメーション */
+  .map-pins {
+    position: absolute; inset: 0;
+  }
+  .map-pin {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center;
+    cursor: pointer;
+  }
+  .pin-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .pin-label {
+    background: white; border-radius: 6px; padding: 2px 6px;
+    font-size: 9px; font-weight: 700; color: var(--ink);
+    margin-top: 2px; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  .main { padding: 16px 20px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* 統計バー */
+  .stats-row {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .stat-chip {
+    flex: 1; background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 10px; text-align: center;
+  }
+  .stat-chip-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px; font-weight: 700; line-height: 1; margin-bottom: 3px;
+  }
+  .stat-chip-label { font-size: 10px; color: var(--ink-light); }
+
+  /* セクションタイトル */
+  .section-title {
+    font-size: 11px; font-weight: 700; color: var(--ink-light);
+    letter-spacing: 0.15em; margin-bottom: 10px; margin-top: 16px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  /* 店舗カード */
+  .shop-card {
+    background: var(--white); border-radius: 16px;
+    border: 1px solid var(--border); overflow: hidden;
+    margin-bottom: 10px; transition: box-shadow 0.2s;
+  }
+  .shop-card-inner {
+    padding: 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .shop-photo {
+    width: 52px; height: 52px; border-radius: 12px;
+    flex-shrink: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .shop-info { flex: 1; }
+  .shop-industry {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 5px; margin-bottom: 4px;
+  }
+  .shop-name { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+  .shop-address { font-size: 11px; color: var(--ink-light); margin-bottom: 6px; }
+  .shop-comment { font-size: 12px; color: var(--ink); line-height: 1.6; font-style: italic; }
+  .shop-stats {
+    display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .shop-stat-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--warm-bg); border-radius: 6px;
+    padding: 3px 8px; font-size: 10px; color: var(--ink-light);
+  }
+
+  /* 参加レベルバッジ */
+  .level-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+  }
+  .level-3 { background: #FBF4E0; color: #C49020; }
+  .level-2 { background: var(--sage-light); color: var(--sage-dark); }
+  .level-1 { background: var(--cream); color: var(--ink-light); }
+
+  /* 施設カード */
+  .facility-card {
+    background: var(--white); border-radius: 16px;
+    border: 1px solid var(--border); overflow: hidden; margin-bottom: 10px;
+  }
+  .facility-header {
+    background: var(--sage); padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .facility-icon {
+    width: 44px; height: 44px; background: rgba(255,255,255,0.2);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .facility-header-text h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px; font-weight: 700; color: white; margin-bottom: 2px;
+  }
+  .facility-header-text p { font-size: 11px; color: rgba(255,255,255,0.8); }
+  .facility-body { padding: 14px 16px; }
+  .facility-desc { font-size: 12px; color: var(--ink-light); line-height: 1.7; margin-bottom: 10px; }
+  .facility-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .facility-tag {
+    background: var(--sage-light); color: var(--sage-dark);
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px;
+  }
+  .facility-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .facility-stat {
+    background: var(--white); padding: 10px;
+    text-align: center;
+  }
+  .facility-stat-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px; font-weight: 700; color: var(--sage);
+  }
+  .facility-stat-num span { font-size: 10px; font-weight: 400; }
+  .facility-stat-label { font-size: 10px; color: var(--ink-light); margin-top: 2px; }
+
+  /* 参加募集バナー */
+  .recruit-banner {
+    background: var(--terra-light); border: 1.5px dashed var(--terracotta);
+    border-radius: 16px; padding: 16px; margin-top: 16px;
+    text-align: center; cursor: pointer;
+  }
+  .recruit-banner h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px; font-weight: 700; color: var(--terracotta); margin-bottom: 4px;
+  }
+  .recruit-banner p { font-size: 11px; color: #A06040; line-height: 1.6; }
+  .recruit-banner-btn {
+    display: inline-block; background: var(--terracotta); color: white;
+    font-size: 12px; font-weight: 700; padding: 8px 20px;
+    border-radius: 20px; margin-top: 10px; font-family: 'Noto Serif JP', serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C7 2 4 4.5 4 7.5c0 2 1 3.5 2.5 4.5L6 15l3-1.5c.3.1.6.1 1 .1 3 0 6-2 6-5.1C16 5 13.3 2 10 2z" fill="white" opacity="0.9"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">まちのて</div>
+      <div class="header-sub">参加店舗・施設</div>
+    </div>
+  </div>
+</div>
+
+<!-- タブ -->
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('shops')">参加店舗</div>
+  <div class="tab" onclick="switchTab('facilities')">連携施設</div>
+</div>
+
+<!-- マップバナー -->
+<div class="map-banner" onclick="toggleMap()">
+  <div class="map-banner-icon">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M9 2C6.5 2 4 4 4 6.8c0 3.5 5 9.5 5 9.5S14 10.3 14 6.8C14 4 11.5 2 9 2z" fill="white" opacity="0.9"/>
+      <circle cx="9" cy="6.5" r="1.8" fill="#5B8BBF"/>
+    </svg>
+  </div>
+  <div class="map-banner-text">
+    <h3>地図で見る</h3>
+    <p>清澄白河エリアの参加店舗を確認</p>
+  </div>
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" id="mapArrow">
+    <path d="M3 5l4 4 4-4" stroke="#5B8BBF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<!-- マップエリア -->
+<div class="map-area" id="mapArea">
+  <div class="map-placeholder">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+      <rect x="4" y="8" width="32" height="26" rx="4" fill="#C8DCC8" stroke="#7A9E87" stroke-width="1.5"/>
+      <path d="M4 16h32" stroke="#7A9E87" stroke-width="1" opacity="0.3"/>
+      <path d="M4 22h32" stroke="#7A9E87" stroke-width="1" opacity="0.3"/>
+      <path d="M14 8v26M24 8v26" stroke="#7A9E87" stroke-width="1" opacity="0.3"/>
+    </svg>
+    <div class="map-placeholder-text">清澄白河エリア</div>
+    <div class="map-placeholder-sub">実装時にGoogle Maps APIと連携します</div>
+  </div>
+  <div class="map-pins">
+    <div class="map-pin" style="left:30%;top:35%">
+      <div class="pin-dot" style="background:#7A9E87"></div>
+      <div class="pin-label">📚 清澄堂書店</div>
+    </div>
+    <div class="map-pin" style="left:55%;top:25%">
+      <div class="pin-dot" style="background:#C47A5A"></div>
+      <div class="pin-label">🍽️ しらかわ食堂</div>
+    </div>
+    <div class="map-pin" style="left:45%;top:55%">
+      <div class="pin-dot" style="background:#7A9E87"></div>
+      <div class="pin-label">🛒 まち青果</div>
+    </div>
+    <div class="map-pin" style="left:70%;top:45%">
+      <div class="pin-dot" style="background:#9B87C4"></div>
+      <div class="pin-label">🌿 ひかり工房</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- 店舗タブ -->
+  <div class="tab-content active" id="tab-shops">
+
+    <div class="stats-row">
+      <div class="stat-chip">
+        <div class="stat-chip-num" style="color:var(--sage)">12</div>
+        <div class="stat-chip-label">参加店舗</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-num" style="color:var(--terracotta)">8</div>
+        <div class="stat-chip-label">定期依頼店</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-num" style="color:var(--blue)">47</div>
+        <div class="stat-chip-label">累計依頼数</div>
+      </div>
+    </div>
+
+    <div class="section-title">定期参加店</div>
+
+    <div class="shop-card">
+      <div class="shop-card-inner">
+        <div class="shop-photo" style="background:#EBF3EE;">📚</div>
+        <div class="shop-info">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <div class="shop-industry" style="background:#EBF3EE;color:#5C8470;">書籍・雑貨</div>
+            <div class="level-badge level-3">⭐ レギュラー</div>
+          </div>
+          <div class="shop-name">清澄堂書店</div>
+          <div class="shop-address">江東区白河1丁目</div>
+          <div class="shop-comment">「地域と一緒に何かしたかった。まちのてのおかげで具体的に動けるようになりました」</div>
+          <div class="shop-stats">
+            <div class="shop-stat-chip">🤝 依頼12回</div>
+            <div class="shop-stat-chip">📅 参加3ヶ月</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <div class="shop-card-inner">
+        <div class="shop-photo" style="background:#F7EDE7;">🍽️</div>
+        <div class="shop-info">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <div class="shop-industry" style="background:#F7EDE7;color:#A06040;">飲食</div>
+            <div class="level-badge level-3">⭐ レギュラー</div>
+          </div>
+          <div class="shop-name">しらかわ食堂</div>
+          <div class="shop-address">江東区白河2丁目</div>
+          <div class="shop-comment">「毎週来てくれるようになって、お客さんにも喜ばれています」</div>
+          <div class="shop-stats">
+            <div class="shop-stat-chip">🤝 依頼9回</div>
+            <div class="shop-stat-chip">📅 参加2ヶ月</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <div class="shop-card-inner">
+        <div class="shop-photo" style="background:#EBF3EE;">🛒</div>
+        <div class="shop-info">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <div class="shop-industry" style="background:#EBF3EE;color:#5C8470;">食料品</div>
+            <div class="level-badge level-2">参加中</div>
+          </div>
+          <div class="shop-name">まち青果</div>
+          <div class="shop-address">江東区三好1丁目</div>
+          <div class="shop-comment">「最初は不安でしたが、支援員さんが一緒にいてくださるので安心です」</div>
+          <div class="shop-stats">
+            <div class="shop-stat-chip">🤝 依頼6回</div>
+            <div class="shop-stat-chip">📅 参加2ヶ月</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">スポット参加店</div>
+
+    <div class="shop-card">
+      <div class="shop-card-inner">
+        <div class="shop-photo" style="background:#EEE8F5;">💇</div>
+        <div class="shop-info">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <div class="shop-industry" style="background:#EEE8F5;color:#7060A0;">美容・健康</div>
+            <div class="level-badge level-1">応援中</div>
+          </div>
+          <div class="shop-name">ヘアサロン Mio</div>
+          <div class="shop-address">江東区白河3丁目</div>
+          <div class="shop-stats">
+            <div class="shop-stat-chip">🤝 依頼2回</div>
+            <div class="shop-stat-chip">📅 参加1ヶ月</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 参加募集 -->
+    <div class="recruit-banner" onclick="alert('相談フォームへ移動します')">
+      <h3>あなたのお店も参加しませんか？</h3>
+      <p>商店街の一員として、一緒に地域をつくりましょう。<br>まずは相談だけでも大歓迎です。</p>
+      <div class="recruit-banner-btn">参加について相談する</div>
+    </div>
+
+  </div>
+
+  <!-- 施設タブ -->
+  <div class="tab-content" id="tab-facilities">
+
+    <div class="stats-row">
+      <div class="stat-chip">
+        <div class="stat-chip-num" style="color:var(--sage)">2</div>
+        <div class="stat-chip-label">連携施設</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-num" style="color:var(--terracotta)">18</div>
+        <div class="stat-chip-label">活動利用者</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-num" style="color:var(--blue)">63</div>
+        <div class="stat-chip-label">累計時間</div>
+      </div>
+    </div>
+
+    <div class="section-title">連携施設</div>
+
+    <div class="facility-card">
+      <div class="facility-header">
+        <div class="facility-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="white" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+            <path d="M9 22V12h6v10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="facility-header-text">
+          <h3>清澄白河ひかり工房</h3>
+          <p>就労継続支援B型事業所</p>
+        </div>
+      </div>
+      <div class="facility-body">
+        <div class="facility-desc">
+          江東区白河で活動する就労継続支援B型事業所。利用者の社会参画と地域連携を大切にしています。まちのての活動を通じて、地域の方々との新しいつながりを育んでいます。
+        </div>
+        <div class="facility-tags">
+          <div class="facility-tag">清掃・美化</div>
+          <div class="facility-tag">荷物・搬入</div>
+          <div class="facility-tag">配布・周知</div>
+          <div class="facility-tag">イベント補助</div>
+        </div>
+      </div>
+      <div class="facility-stats">
+        <div class="facility-stat">
+          <div class="facility-stat-num">35<span>件</span></div>
+          <div class="facility-stat-label">対応作業</div>
+        </div>
+        <div class="facility-stat">
+          <div class="facility-stat-num">48<span>h</span></div>
+          <div class="facility-stat-label">活動時間</div>
+        </div>
+        <div class="facility-stat">
+          <div class="facility-stat-num">12<span>名</span></div>
+          <div class="facility-stat-label">参加利用者</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="facility-card">
+      <div class="facility-header" style="background:#5B8BBF;">
+        <div class="facility-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" stroke="white" stroke-width="1.8" fill="none"/>
+            <circle cx="12" cy="9" r="2.5" stroke="white" stroke-width="1.6" fill="none"/>
+          </svg>
+        </div>
+        <div class="facility-header-text">
+          <h3>白河はな工房</h3>
+          <p>就労継続支援B型事業所</p>
+        </div>
+      </div>
+      <div class="facility-body">
+        <div class="facility-desc">
+          地域との共生をテーマに活動するB型事業所。利用者一人ひとりの得意を活かした作業マッチングを大切にしています。
+        </div>
+        <div class="facility-tags">
+          <div class="facility-tag">清掃・美化</div>
+          <div class="facility-tag">配布・周知</div>
+        </div>
+      </div>
+      <div class="facility-stats">
+        <div class="facility-stat">
+          <div class="facility-stat-num">12<span>件</span></div>
+          <div class="facility-stat-label">対応作業</div>
+        </div>
+        <div class="facility-stat">
+          <div class="facility-stat-num">15<span>h</span></div>
+          <div class="facility-stat-label">活動時間</div>
+        </div>
+        <div class="facility-stat">
+          <div class="facility-stat-num">6<span>名</span></div>
+          <div class="facility-stat-label">参加利用者</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', ['shops','facilities'][i] === name);
+    });
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  let mapOpen = false;
+  function toggleMap() {
+    mapOpen = !mapOpen;
+    document.getElementById('mapArea').classList.toggle('open', mapOpen);
+    const arrow = document.getElementById('mapArrow');
+    arrow.style.transform = mapOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+  }
+</script>
+</body>
+</html>
