@@ -1,3 +1,11 @@
 {
-  "cleanUrls": true
+  "rewrites": [
+    { "source": "/machinote-liff-form", "destination": "/machinote-liff-form.html" },
+    { "source": "/machinote-mypage", "destination": "/machinote-mypage.html" },
+    { "source": "/machinote-records", "destination": "/machinote-records.html" },
+    { "source": "/machinote-shops", "destination": "/machinote-shops.html" },
+    { "source": "/machinote-faq", "destination": "/machinote-faq.html" },
+    { "source": "/machinote-about", "destination": "/machinote-about.html" },
+    { "source": "/machinote-register", "destination": "/machinote-register.html" }
+  ]
 }
